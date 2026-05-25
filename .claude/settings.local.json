@@ -1,0 +1,12 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(python -c ' *)",
+      "Read(//tmp/**)",
+      "Bash(xxd)",
+      "Bash(curl -s --insecure -o /tmp/prisma_test.html --write-out \"%{http_code}\" \"https://registry.npmjs.org/prisma/latest\")",
+      "Bash(curl -s --insecure -o /tmp/prisma_bin_test.html --write-out \"%{http_code}\" \"https://binaries.prisma.sh\")",
+      "Bash(npx drizzle-kit *)"
+    ]
+  }
+}

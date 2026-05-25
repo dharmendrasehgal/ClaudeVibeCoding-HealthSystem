@@ -1,0 +1,189 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum Role {
+  ADMIN
+  HOD
+  DOCTOR
+  ASSISTANT
+  PATIENT
+}
+
+enum AssignmentStatus {
+  PENDING
+  APPROVED
+  REJECTED
+}
+
+enum ReferralStatus {
+  PENDING
+  ACCEPTED
+  REJECTED
+}
+
+enum NoteType {
+  DOCTOR_NOTE
+  ASSISTANT_REPLY
+  QUESTION
+}
+
+model User {
+  id              String    @id @default(cuid())
+  email           String    @unique
+  passwordHash    String
+  role            Role
+  themePreference String    @default("light")
+  isActive        Boolean   @default(true)
+  createdAt       DateTime  @default(now())
+  updatedAt       DateTime  @updatedAt
+
+  patientProfile    PatientProfile?
+  doctorProfile     DoctorProfile?
+  hodProfile        HODProfile?
+
+  doctorAssignments    DoctorPatientAssignment[] @relation("DoctorAssignments")
+  patientAssignments   DoctorPatientAssignment[] @relation("PatientAssignments")
+  assignedBy           DoctorPatientAssignment[] @relation("AssignedBy")
+  approvedBy           DoctorPatientAssignment[] @relation("ApprovedBy")
+
+  referralsSent        DoctorReferral[] @relation("ReferralFrom")
+  referralsReceived    DoctorReferral[] @relation("ReferralTo")
+  referralPatients     DoctorReferral[] @relation("ReferralPatient")
+
+  notes         Note[]
+  patientNotes  Note[]    @relation("PatientNotes")
+
+  auditLogs     AuditLog[]
+  otpCodes      OTPCode[]
+
+  @@map("users")
+}
+
+model PatientProfile {
+  id               String   @id @default(cuid())
+  userId           String   @unique
+  name             String   @default("")
+  age              Int?
+  gender           String   @default("")
+  medicalHistory   String   @default("")
+  medications      String   @default("")
+  allergies        String   @default("")
+  createdAt        DateTime @default(now())
+  updatedAt        DateTime @updatedAt
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("patient_profiles")
+}
+
+model DoctorProfile {
+  id             String   @id @default(cuid())
+  userId         String   @unique
+  name           String   @default("")
+  specialization String   @default("")
+  department     String   @default("")
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("doctor_profiles")
+}
+
+model HODProfile {
+  id         String   @id @default(cuid())
+  userId     String   @unique
+  name       String   @default("")
+  department String   @default("")
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("hod_profiles")
+}
+
+model DoctorPatientAssignment {
+  id           String           @id @default(cuid())
+  doctorId     String
+  patientId    String
+  assignedById String
+  approverId   String?
+  status       AssignmentStatus @default(PENDING)
+  createdAt    DateTime         @default(now())
+  updatedAt    DateTime         @updatedAt
+
+  doctor     User  @relation("DoctorAssignments", fields: [doctorId], references: [id])
+  patient    User  @relation("PatientAssignments", fields: [patientId], references: [id])
+  assignedBy User  @relation("AssignedBy", fields: [assignedById], references: [id])
+  approver   User? @relation("ApprovedBy", fields: [approverId], references: [id])
+
+  @@unique([doctorId, patientId])
+  @@map("doctor_patient_assignments")
+}
+
+model DoctorReferral {
+  id                String         @id @default(cuid())
+  fromDoctorId      String
+  toDoctorId        String
+  patientId         String
+  status            ReferralStatus @default(PENDING)
+  permissionGranted Boolean        @default(false)
+  notes             String         @default("")
+  createdAt         DateTime       @default(now())
+  updatedAt         DateTime       @updatedAt
+
+  fromDoctor User @relation("ReferralFrom", fields: [fromDoctorId], references: [id])
+  toDoctor   User @relation("ReferralTo", fields: [toDoctorId], references: [id])
+  patient    User @relation("ReferralPatient", fields: [patientId], references: [id])
+
+  @@map("doctor_referrals")
+}
+
+model Note {
+  id        String   @id @default(cuid())
+  authorId  String
+  patientId String
+  content   String
+  type      NoteType
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  author  User @relation(fields: [authorId], references: [id])
+  patient User @relation("PatientNotes", fields: [patientId], references: [id])
+
+  @@map("notes")
+}
+
+model AuditLog {
+  id         String   @id @default(cuid())
+  userId     String
+  action     String
+  entityType String
+  entityId   String
+  metadata   Json?
+  timestamp  DateTime @default(now())
+
+  user User @relation(fields: [userId], references: [id])
+
+  @@map("audit_logs")
+}
+
+model OTPCode {
+  id        String   @id @default(cuid())
+  userId    String
+  code      String
+  expiresAt DateTime
+  used      Boolean  @default(false)
+  createdAt DateTime @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("otp_codes")
+}

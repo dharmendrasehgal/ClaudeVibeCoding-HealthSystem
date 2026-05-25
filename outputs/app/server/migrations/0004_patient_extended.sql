@@ -1,0 +1,18 @@
+ALTER TABLE "patient_profiles"
+  ADD COLUMN IF NOT EXISTS "blood_type"              text NOT NULL DEFAULT '',
+  ADD COLUMN IF NOT EXISTS "height_cm"               integer NOT NULL DEFAULT 0,
+  ADD COLUMN IF NOT EXISTS "weight_kg"               integer NOT NULL DEFAULT 0,
+  ADD COLUMN IF NOT EXISTS "systolic_bp"             integer NOT NULL DEFAULT 0,
+  ADD COLUMN IF NOT EXISTS "diastolic_bp"            integer NOT NULL DEFAULT 0,
+  ADD COLUMN IF NOT EXISTS "heart_rate"              integer NOT NULL DEFAULT 0,
+  ADD COLUMN IF NOT EXISTS "primary_complaint"       text NOT NULL DEFAULT '',
+  ADD COLUMN IF NOT EXISTS "emergency_contact_name"  text NOT NULL DEFAULT '',
+  ADD COLUMN IF NOT EXISTS "emergency_contact_phone" text NOT NULL DEFAULT '',
+  ADD COLUMN IF NOT EXISTS "insurance_id"            text NOT NULL DEFAULT '',
+  ADD COLUMN IF NOT EXISTS "chronic_conditions"      json NOT NULL DEFAULT '[]',
+  ADD COLUMN IF NOT EXISTS "surgical_history"        text NOT NULL DEFAULT '',
+  ADD COLUMN IF NOT EXISTS "family_history"          text NOT NULL DEFAULT '',
+  ADD COLUMN IF NOT EXISTS "smoking_status"          text NOT NULL DEFAULT 'Never',
+  ADD COLUMN IF NOT EXISTS "alcohol_consumption"     text NOT NULL DEFAULT 'Never',
+  ADD COLUMN IF NOT EXISTS "vaccination_records"     text NOT NULL DEFAULT '',
+  ADD COLUMN IF NOT EXISTS "current_symptoms"        json NOT NULL DEFAULT '[]';
